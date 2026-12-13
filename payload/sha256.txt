@@ -1,0 +1,18 @@
+# payload 清单（MD5 + 字节数 + 相对 payload/ 的路径）
+0d848b89acb526dfb0899a5cf8c8a95c  373492  EFI/40HXUNLK-REBAR.EFI
+25d0866a976690b82b396827c1f48d3d  656384  EFI/40HXUNLK.EFI
+b471bbef1abc43d587d3696243888eed  59224  EFI/booter_load_tu10x.bin
+7edc1bb683396744d4350017c35d24cb  22883784  EFI/fwimage_tu10x.bin
+ea5621ef9f401ff4ebc05235768adf6c  4096  EFI/fwsignature_tu10x.bin
+343670da4099f90ac3cb8f376dd47901  76  EFI/gsp_boot_desc_tu10x.bin
+91ff0dac5df86e798bfef5e573536b08  24576  EFI/gsp_boot_tu10x.bin
+befe2fa4527d4a2b4df9664ba4e75174  768  EFI/sec2_bl_tu10x.bin
+8fbc95f6fb0f2e9951f776bfe3a1839a  162  EFI/tx.ini
+1558fe7e3524066b627b51e961b1b1d3  64000  EFI/v67-tu10x-four-plm.bin
+988ad312105384fd7997718b4157b556  19904  drivers/WinRing0x64.sys.b64
+8598c45c61f04e9ce2145628adcfe28b  134522  drivers/inpoutx64.dll.b64
+59f7f4409873dae9abb7eba851d958bc  20540  drivers/inpoutx64.sys.b64
+fbea1d6df456472c0899f74266037680  95886  windows/40hx-retrain-inpout.ps1
+dd38d4d86ea1326e8c01266c4de2ab6c  19984  windows/ACE-Toggle.ps1
+544dc24781fb08de94ea685c7e38ee25  26044  windows/RunPostBind.cmd
+8dc1be522a6c4b1c644050895508f065  6581  windows/Unpack-Drivers.ps1
