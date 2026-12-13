@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 chcp 936 >nul
 cd /d "%~dp0"
-title CMP 40HX 一键解锁（算力 + Gen2 + ReBAR）
+title CMP 40HX 一键解锁（算力 + Gen2）
 rem ============================================================================
 rem 一键解锁40HX.bat —— 本包**唯一入口**（2026-10-14：原 一键安装.cmd 已并进这里）
 rem   双击它 = 先只读体检 → 打印推荐项 + 要先去改的设置项 → 再问你要做哪个
@@ -23,7 +23,7 @@ goto run
 
 :elevate
 echo ============================================================
-echo   CMP 40HX 一键解锁（算力 + Gen2 + ReBAR 8 GiB 可选）
+echo   CMP 40HX 一键解锁（算力 + Gen2）
 echo ============================================================
 echo   [*] 正在申请管理员权限：会弹 UAC，然后在新的窗口里继续（先体检、再给推荐、最后问你）
 rem 2026-10-12（参考 Cyridd/cmpunlocker FORK_CHANGES #2）：提权命令不把路径嵌进命令串——路径含单引号会截断；
@@ -35,14 +35,11 @@ exit /b 0
 :run
 set "ARG="
 if /i "%~1"=="1" set "ARG=-Choice 1"
-if /i "%~1"=="2" set "ARG=-Choice 2"
 if /i "%~1"=="3" set "ARG=-Choice 3"
 if /i "%~1"=="f" set "ARG=-Choice force"
 if /i "%~1"=="force" set "ARG=-Choice force"
 if /i "%~1"=="r" set "ARG=-Choice check"
 if /i "%~1"=="check" set "ARG=-Choice check"
-if /i "%~1"=="u" set "ARG=-Choice undo"
-if /i "%~1"=="undo" set "ARG=-Choice undo"
 if /i "%~1"=="force" set "ARG=%ARG% -Force"
 if /i "%~2"=="force" set "ARG=%ARG% -Force"
 echo ============================================================
@@ -74,8 +71,6 @@ echo %ST%| findstr /i /c:"user-go-bios" >nul 2>&1
 if not errorlevel 1 goto ok-readonly
 echo %ST%| findstr /i /c:"user-abort" >nul 2>&1
 if not errorlevel 1 goto ok-readonly
-echo %ST%| findstr /i /c:"state=undo" >nul 2>&1
-if not errorlevel 1 goto ok-undo
 goto ok-install
 
 :ok-install
@@ -92,13 +87,6 @@ goto runend
 echo ============================================================
 echo   本次没有任何改动（只体检 / 你先去 BIOS 改设置项 / 在告警处选择了放弃）
 echo   —— 直接关窗口即可；改完或想好了回来重跑本入口，它会重新体检、再给推荐。
-echo ============================================================
-echo.
-goto runend
-:ok-undo
-echo ============================================================
-echo   本次做的是撤销：已切回主线 EFI，并删掉 ReBAR 启动项与文件。
-echo   按上面提示重启一次即可（这次重启不需要"完全关机"）。
 echo ============================================================
 echo.
 goto runend

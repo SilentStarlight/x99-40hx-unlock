@@ -41,9 +41,9 @@ OnlyEFI 解锁固件会卡在 **SEC2 起核**这一步，**算力解不开**。�
 
 两件事**每次开机自动保持**：开机时固件写寄存器解锁算力，进 Windows 后开机任务重训链路到 Gen2。
 
-> 说明：工具包脚本里还保留了 ReBAR（8 GiB 大 BAR）的相关功能（来自上游 40HX Oneclick 的框架），
-> 但在 X99 寨板场景下 ReBAR 不是本工具的重点 —— 40HX 的挖矿 VBIOS 对 ReBAR 支持有限，建议保持 BIOS 的
-> Re-Size BAR 关闭、专注「算力 + Gen2」这两件事即可。
+> 说明：本工具聚焦「算力 + Gen2」两件事，安装菜单里已隐藏 ReBAR（8 GiB 大 BAR）选项。
+> 在 X99 寨板场景下 ReBAR 不是重点 —— 40HX 的挖矿 VBIOS 对 ReBAR 支持有限，建议保持 BIOS 的
+> Re-Size BAR 关闭，专注「算力 + Gen2」即可。
 
 ---
 

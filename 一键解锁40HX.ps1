@@ -19,9 +19,9 @@
 # =============================================================================
 param(
   # menu = 体检 → 给推荐 → 问你要做哪个（默认；双击 一键解锁40HX.bat 走这条）
-  # 1/2/3/r/check/u/undo = 直接执行对应动作（不给菜单，脚本化/带参调用用）
+  # 1/3/r/check = 直接执行对应动作（不给菜单，脚本化/带参调用用）
   # force = 强行解锁算力（= 选项 1 + 强制；锁死/未知批次也照装）
-  [ValidateSet('1','2','3','menu','force','check','undo')][string]$Choice = 'menu',
+  [ValidateSet('1','3','menu','force','check')][string]$Choice = 'menu',
   [string]$MainDir = '',
   [switch]$Force,      # 知情后继续：跳过本脚本的劝退；选项 1/2 会把 -ForceLockedBatch 传给安装器
   [switch]$DryRun,     # 只体检 + 打印将要执行的命令，不落任何写操作
@@ -543,24 +543,15 @@ function Get-Advice {
   param($H)
   # 2026-10-15（用户定稿）：**不再按 VBIOS 版本判定** —— 2026-10-14 交叉换机实证（C11）表明能解与否由平台/主板决定，
   #   版本号（.04/.06）已被反例推翻（同镜像不同命运、同卡换板结局翻转）。现在的判据只有三条：
-  #   顺序：ReBAR 现状（BAR1=8192）→ 设备状态码（≠0 推 r）→ 阻塞项（推 r）→ Above 4G 有没有证据（有=2 / 无或未知=1）。
-  #   卡坏或环境不达标时先让人去修（r），Above 4G 只决定"要不要带 ReBAR"。**只影响"回车默认选哪个"**，菜单永远列全部 6 项。
-  if ($H.Bar1 -eq 8192) {
-    return @{ Recommended = '2'; Why = '本机 ReBAR 现在就开着（BAR1=8192 MiB，设备窗口 ' + $H.MmioWin + '）→ 选 2 保持现状；选 1 会把启动项换回主线 EFI、ReBAR 会关掉。' }
-  }
+  #   顺序：设备状态码（≠0 推 r）→ 阻塞项（推 r）→ 其余统一推荐算力 + Gen2（选项 1）。
+  #   卡坏或环境不达标时先让人去修（r）。**只影响"回车默认选哪个"**，菜单列 1/3/f/r/x 五项。
   if ($H.DevOk -and $H.DevCode -ne '0' -and $H.DevCode -ne '') {
     return @{ Recommended = 'r'; Why = '卡在设备管理器里有状态码 ' + $H.DevCode + '（43 = 驱动没起来）→ 先按上面提示修好（GSP / 完全关机再开机）再装，否则装完也看不到效果。' }
   }
   if ($H.Blockers.Count -gt 0) {
-    return @{ Recommended = 'r'; Why = '体检有阻塞项（见上面红字）→ 先把它们处理干净（最常见是 Secure Boot 没关）再装；现在装大概率白跑一次。确认要硬试就选 1/2/f。' }
+    return @{ Recommended = 'r'; Why = '体检有阻塞项（见上面红字）→ 先把它们处理干净（最常见是 Secure Boot 没关）再装；现在装大概率白跑一次。确认要硬试就选 1/f。' }
   }
-  if ($H.Above4G -eq 'yes') {
-    return @{ Recommended = '2'; Why = '有 Above 4G 证据（这块卡在 4G 以上有 MMIO 窗口 ' + $H.MmioWin + '）→ 推荐算力 + Gen2 + ReBAR 一起开（第一次开机会自证，失败会整体回滚）。' }
-  }
-  if ($H.Above4G -eq 'no') {
-    return @{ Recommended = '1'; Why = '没看到 4G 以上的窗口（Above 4G Decoding 很可能没开）→ 先选 1（算力+Gen2）；想开 ReBAR 就先去 BIOS 打开 Above 4G 再回来选 2。' }
-  }
-  return @{ Recommended = '1'; Why = 'Above 4G 读不到（未知）+ 没发现阻塞项 → 按保守推荐：算力 + Gen2（想连 ReBAR 一起试就直接选 2，第一次开机会自证，失败整体回滚）。' }
+  return @{ Recommended = '1'; Why = '没发现阻塞项 → 推荐算力 + Gen2（选项 1）；只想先要 Gen2、不动算力和 ESP 启动项就选 3。' }
 }
 
 function Show-ReBarRisks {
@@ -714,19 +705,18 @@ function Show-NextSteps {
   Ln '==== 下一步 ====' 'Cyan'
   if ($Choice -eq '3') {
     Ln '1. 完全关机再开机（不是重启）；开机后跑 一键修复Gen2 或等开机任务自己跑完（1~3 分钟）'
-    Ln '2. 双击主线的 状态自检.bat 复核 Gen2（[3/5] 带宽判定）；算力这版**不解**（要在 BIOS 里解的话选选项 1/2）'
+    Ln '2. 双击主线的 状态自检.bat 复核 Gen2（[3/5] 带宽判定）；算力这版**不解**（要连算力一起解就选 1）'
   } else {
-    Ln '1. 重启（或完全关机再开）—— 这次开机由固件启动项跑解锁固件（选项 1 = 主线 EFI；选项 2 = ReBAR 版）'
-    Ln '2. 看屏幕跑码：绿=该步成功；选项 2 应看到 [rebar] BAR1 8 GiB active'
-    Ln '3. 登录后 1~2 分钟可跑主线 状态自检.bat：选项 2 的 [1/5] 区块里 ReBAR 行会显示 已启用（BAR1=8192 MiB）'
-    if ($Choice -eq '2') { Ln '4. 想长期试跑：保持选项 2 的启动顺序即可；要退回主线 EFI：-Choice 1（或 -Choice undo）' }
+    Ln '1. 重启（或完全关机再开）—— 这次开机由固件启动项跑解锁固件（选项 1 = 主线 EFI）'
+    Ln '2. 看屏幕跑码：绿=该步成功'
+    Ln '3. 登录后 1~2 分钟可跑主线 状态自检.bat 看结论'
   }
 }
 
 # ================================ 主流程 ================================
 Set-Rc 999 'RUNNING'
 Ln '============================================================' 'Cyan'
-Ln ' 一键解锁 40HX（算力 + Gen2 + ReBAR）—— 1 算力+Gen2 / 2 +ReBAR / 3 只 Gen2' 'Cyan'
+Ln ' 一键解锁 40HX（算力 + Gen2）—— 1 算力+Gen2 / 3 只 Gen2' 'Cyan'
 Ln '============================================================' 'Cyan'
 Info ('本脚本目录: ' + $script:Here)
 Info ('主项目目录: ' + $script:MainDir)
@@ -755,24 +745,21 @@ if ($Choice -eq 'menu' -or $Choice -eq 'force') {
     Ln ''
     Ln '---- 要做什么？（直接回车 = 上面那个推荐项）----' 'Cyan'
     Ln '  1  解锁算力 + Gen2                （主线路径：算力 + Gen2，绝大多数机器选它）'
-    Ln '  2  解锁算力 + Gen2 + ReBAR 8GiB   （选做；ReBAR 已开着的机器用这个保持）'
     Ln '  3  只解锁 Gen2                    （只想先要 Gen2 / 不想动算力和 ESP 启动项时选它）'
     Ln '  f  强行解锁算力                   （连锁死批次/没见过的批次也照装 —— 我们还没找到解不开的根因，留这条路）'
     Ln '  r  只体检（什么都不改）'
-    Ln '  u  撤销 ReBAR 部署（切回主线 EFI、删 ReBAR 启动项与文件）'
     Ln '  x  我先去 BIOS 改上面那些设置项（改完重跑本入口；现在什么都不改）'
     for ($try = 1; $try -le 3; $try++) {
-      $ans = Read-Host ('  输入 1 / 2 / 3 / f / r / u / x 后回车（回车 = ' + [string]$adv.Recommended + '）')
+      $ans = Read-Host ('  输入 1 / 3 / f / r / x 后回车（回车 = ' + [string]$adv.Recommended + '）')
       if ([string]::IsNullOrWhiteSpace($ans)) { $selNow = [string]$adv.Recommended; break }
       $a = $ans.Trim().ToLower()
-      if ($a -in @('1','2','3','f','force','r','check','u','undo','x')) { $selNow = $a; break }
-      Wr ('输入 "' + $ans + '" 不认识（只认 1 / 2 / 3 / f / r / u / x）')
+      if ($a -in @('1','3','f','force','r','check','x')) { $selNow = $a; break }
+      Wr ('输入 "' + $ans + '" 不认识（只认 1 / 3 / f / r / x）')
     }
     if (-not $selNow) { Bad '连续 3 次输入都不认识 → 什么都没改，退出；重跑本入口即可'; Set-Rc 2 'bad-menu-choice'; exit 2 }
   }
   if ($selNow -eq 'x') { Ln ''; Ln '好 —— 去 BIOS 改上面的设置项，改完回 Windows 再双击 一键解锁40HX.bat（本次什么都没改）。' 'Green'; Set-Rc 0 'user-go-bios'; exit 0 }
   if ($selNow -eq 'f' -or $selNow -eq 'force') { $selNow = '1'; $Force = $true }
-  if ($selNow -eq 'u' -or $selNow -eq 'undo') { Ln ''; Ln '== 撤销 ReBAR 部署（选项 u）==' 'Cyan'; if (Undo-ReBar) { Set-Rc 0 'undo-done'; exit 0 } else { Ln ''; Ln '撤销未能全部完成（上面有 [失败] 行）—— 请按提示手工收尾' 'Red'; Set-Rc 6 'undo-partial'; exit 6 } }
   if ($selNow -eq 'r' -or $selNow -eq 'check') { Ln ''; Ln '只体检：什么都没改。' 'Green'; Set-Rc 0 'check-only'; exit 0 }
   $Choice = [string]$selNow
   if ($Force) {
