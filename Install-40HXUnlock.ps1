@@ -115,9 +115,9 @@ $script:WarnCount = 0
 $script:FailCount = 0
 $script:ActionItems = New-Object System.Collections.ArrayList   # 跑完要"人"做的事，汇总在结尾再提示一次
 
-# OnlyEFI v0.1.1 解锁固件（EFI 阶段：算力解锁 + 4 个 TU106 Gen2 策略寄存器 + Root TLS=2，故意不重训）
-$script:EfiSha256 = '3aa2b2c36b2bcc51af8053718df68d5c696b4e7dcad472bd661d72e83deba976'
-$script:EfiSize = 590868
+# nv-uefi v2.2.1 定制版解锁固件（含算力解锁 + Gen2 预埋 + X99/SnowMod BAR 分配补丁；Gen2 由 \tx-gen2.txt 标记触发）
+$script:EfiSha256 = '1f5a3099b723470d0e1d7892a4f5c74f083bbd5884ddcb1c52ebb17d4f95e2ce'
+$script:EfiSize = 662528
 # Windows 侧签名驱动（BYOVD 读写 PCI 配置空间用；ThrottleStop 已退役，见下方 $script:RetiredDrivers）
 $script:Drivers = @(
   @{ Name = 'WinRing0x64.sys'  ; Sha256 = '11bd2c9f9e2397c9a16e0990e4ed2cf0679498fe0fd418a3dfdac60b5c160ee5' ; Service = 'WinRing0_1_2_0' }
@@ -2069,7 +2069,7 @@ function Install-Efi {
   # 关键：nv-uefi 的 loader 按「卷根」查找固件（\gsp_boot_{}.bin 等），放子目录会找不到（issues #139/#142）
   # 所以固件必须放 ESP 根，而 BOOTX64.EFI（40HXUNLK.EFI）放 \EFI\40HX\（启动项指向它即可）
   $espRootDir = $espRoot   # 卷根
-  $extraFiles = @('booter_load_tu10x.bin','gsp_boot_desc_tu10x.bin','gsp_boot_tu10x.bin','fwimage_tu10x.bin','fwsignature_tu10x.bin','v67-tu10x-four-plm.bin','sec2_bl_tu10x.bin','tx.ini')
+  $extraFiles = @('booter_load_tu10x.bin','gsp_boot_desc_tu10x.bin','gsp_boot_tu10x.bin','fwimage_tu10x.bin','fwsignature_tu10x.bin','v67-tu10x-four-plm.bin','sec2_bl_tu10x.bin','tx.ini','tx-gen2.txt')
   foreach ($f in $extraFiles) {
     $srcF = Join-Path $script:PayloadDir ('EFI\' + $f)
     if (Test-Path $srcF) {

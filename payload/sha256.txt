@@ -1,6 +1,6 @@
 # payload 清单（MD5 + 字节数 + 相对 payload/ 的路径）
-0d848b89acb526dfb0899a5cf8c8a95c  373492  EFI/40HXUNLK-REBAR.EFI
-25d0866a976690b82b396827c1f48d3d  656384  EFI/40HXUNLK.EFI
+bfeccffbe94977eb8542afaa3308d8e7  662528  EFI/40HXUNLK.EFI
+bdc5e31ecb60788c39fa8c9939c62d79  6  EFI/tx-gen2.txt
 b471bbef1abc43d587d3696243888eed  59224  EFI/booter_load_tu10x.bin
 7edc1bb683396744d4350017c35d24cb  22883784  EFI/fwimage_tu10x.bin
 ea5621ef9f401ff4ebc05235768adf6c  4096  EFI/fwsignature_tu10x.bin
